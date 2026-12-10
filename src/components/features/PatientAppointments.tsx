@@ -1,0 +1,9 @@
+import { useCloudTable,useRefreshCloud } from '@/hooks/useCloud';
+import { rpc,act } from '@/lib/api';
+import { formatDate } from '@/constants/care';
+import type { Appointment } from '@/types/care';
+interface Props {patientId:string;}
+export default function PatientAppointments({patientId}:Props) {
+ const query=useCloudTable<Appointment>('care_appointments',{mother_id:patientId}),refresh=useRefreshCloud();
+ return <section className="panel"><h2>Patient appointments</h2>{query.isLoading?<div className="skeleton"/>:query.error?<div className="notice">Appointments unavailable. <button className="btn btn-secondary" onClick={()=>void query.refetch()}>Retry</button></div>:<>{!query.data?.length&&<p>No appointment requests.</p>}{query.data?.map(a=><article key={a.id} className="action-row"><div><strong>{formatDate(a.slot)} · {a.kind}</strong><p className="subtle mb-0">{a.reason}</p><span className="chip">{a.status}</span></div><div className="controls">{['pending','accepted','reschedule proposed'].includes(a.status)&&<>{a.status!=='accepted'&&<button onClick={()=>void act(rpc('care_appointment_action',{p_id:a.id,p_status:'accepted'}),'Appointment accepted.',refresh)}>Accept</button>}<button onClick={()=>void act(rpc('care_appointment_action',{p_id:a.id,p_status:'declined'}),'Appointment declined.',refresh)}>Decline</button><button onClick={()=>{const time=prompt('Propose a new local time (YYYY-MM-DDTHH:00):');if(time&&!Number.isNaN(Date.parse(time)))void act(rpc('care_appointment_action',{p_id:a.id,p_status:'reschedule proposed',p_slot:new Date(time).toISOString()}),'New time proposed.',refresh);}}>Propose time</button>{a.status==='accepted'&&<button onClick={()=>void act(rpc('care_appointment_action',{p_id:a.id,p_status:'completed'}),'Visit completed.',refresh)}>Complete</button>}</>}</div></article>)}</>}</section>;
+}

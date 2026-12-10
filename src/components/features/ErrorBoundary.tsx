@@ -1,0 +1,3 @@
+import { Component,type ReactNode } from 'react';
+interface Props {children:ReactNode;}
+export default class ErrorBoundary extends Component<Props,{failed:boolean}>{state={failed:false};static getDerivedStateFromError(){return {failed:true};}render(){if(this.state.failed)return <div className="loading"><section className="panel"><h1>The page could not be loaded.</h1><p className="subtle">Please reload the application. Your saved cloud records are not affected.</p><button className="btn" onClick={()=>window.location.reload()}>Reload application</button></section></div>;return this.props.children;}}

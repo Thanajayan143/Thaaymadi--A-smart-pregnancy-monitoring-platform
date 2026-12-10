@@ -1,0 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { rpc } from '@/lib/api';
+import { formatDate } from '@/constants/care';
+interface IndexEntry {id:string;user_id:string;generated_at:string;}
+export default function AdminReportIndex(){const {data=[],isLoading,error,refetch}=useQuery<IndexEntry[]>({queryKey:['care','admin-report-index'],queryFn:()=>rpc('care_report_index'),refetchInterval:10000});return <><div className="page-heading"><div><div className="eyebrow">PRIVACY-SAFE REPORT ACTIVITY</div><h1>Report Records</h1><p className="subtle">Administrative metadata only. Clinical files and report snapshots remain private.</p></div></div><section className="panel">{isLoading?<div className="skeleton"/>:error?<div className="notice">Unable to load report activity. <button className="underline" onClick={()=>void refetch()}>Retry</button></div>:data.map(row=><div className="action-row" key={row.id}><strong className="text-sm">Demo report · {row.id.slice(0,8)}</strong><span className="text-xs subtle">{formatDate(row.generated_at)}</span></div>)}{!data.length&&!isLoading&&<div className="empty">No report-generation activity yet.</div>}</section></>;}
